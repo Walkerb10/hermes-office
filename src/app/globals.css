@@ -6,15 +6,15 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --neutral-tint-rgb: rgb(90 132 154);
-  --neutral-tint: #5a849a;
+  --neutral-tint-rgb: rgb(91 141 201);
+  --neutral-tint: #5B8DC9;
   --background: #f7f9fc;
   --foreground: rgb(27 33 43);
   --card: #ffffff;
   --card-foreground: rgb(27 33 43);
   --popover: #ffffff;
   --popover-foreground: rgb(27 33 43);
-  --primary: oklch(0.56 0.1 214);
+  --primary: #5B8DC9;
   --primary-foreground: oklch(0.98 0.004 230);
   --secondary: color-mix(in srgb, var(--neutral-tint-rgb) 14%, transparent);
   --secondary-foreground: rgb(35 43 54);

@@ -30,11 +30,11 @@ const HERMES_RUNTIME_CAPABILITIES: ReadonlySet<RuntimeCapability> = new Set([
 
 export class HermesRuntimeProvider implements RuntimeProvider {
   readonly id = "hermes" as const;
-  readonly label = "Hermes";
+  readonly label = "BHVA";
   readonly metadata = {
     id: this.id,
     label: this.label,
-    runtimeName: "Hermes",
+    runtimeName: "BHVA",
   } as const;
   readonly capabilities = HERMES_RUNTIME_CAPABILITIES;
 

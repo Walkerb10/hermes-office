@@ -26,6 +26,7 @@ import {
 } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, OrbitControls } from "@react-three/drei";
+import { FirstPersonController } from "@/features/retro-office/systems/firstPersonController";
 import * as THREE from "three";
 import { SettingsPanel } from "@/features/office/components/panels/SettingsPanel";
 import { AtmImmersiveScreen } from "@/features/office/screens/AtmImmersiveScreen";
@@ -2266,7 +2267,7 @@ export function RetroOffice3D({
   githubSkill = null,
   taskManagerEnabled = false,
   soundclawEnabled = false,
-  officeTitle = "Luke Headquarters",
+  officeTitle = "Walker Bauknight HQ",
   officeTitleLoaded = false,
   remoteOfficeEnabled = false,
   remoteOfficeSourceKind = "presence_endpoint",
@@ -2662,6 +2663,9 @@ export function RetroOffice3D({
   // Follow cam: which agent to trail with a third-person perspective camera.
   const [followAgentId, setFollowAgentId] = useState<string | null>(null);
   const followAgentIdRef = useRef<string | null>(null);
+  // First-person "walk the office" mode — Walker moves through the space himself
+  // (perspective camera + pointer-lock mouse-look + WASD), not as an agent.
+  const [firstPerson, setFirstPerson] = useState(false);
   const prevMonitorAgentIdRef = useRef<string | null>(null);
   const prevAtmUidRef = useRef<string | null>(null);
   const prevKanbanUidRef = useRef<string | null>(null);
@@ -5160,6 +5164,19 @@ export function RetroOffice3D({
 
   return (
     <div className="relative w-full h-full bg-[#1a1008] font-mono text-white overflow-hidden">
+      {/* First-person "walk the office" toggle + controls hint. */}
+      <button
+        type="button"
+        onClick={() => setFirstPerson((v) => !v)}
+        className="absolute bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-full border border-cyan-400/30 bg-black/70 px-5 py-2 text-[11px] font-medium uppercase tracking-[0.18em] text-cyan-100 backdrop-blur transition-colors hover:border-cyan-300/50 hover:text-white"
+      >
+        {firstPerson ? "Exit walk (Esc)" : "Walk the office"}
+      </button>
+      {firstPerson ? (
+        <div className="pointer-events-none absolute top-4 left-1/2 z-50 -translate-x-1/2 rounded-md border border-cyan-400/20 bg-black/60 px-4 py-1.5 text-[10px] uppercase tracking-[0.16em] text-cyan-100/80 backdrop-blur">
+          Click to look · WASD move · Shift sprint · Esc exit
+        </div>
+      ) : null}
       {/* 3D Canvas — fills everything. */}
       <div
         className="absolute inset-0"
@@ -5200,14 +5217,23 @@ export function RetroOffice3D({
             }}
           >
             {/* Ensure camera looks at the active office target after mount. */}
-            <CameraRig target={cameraTarget} />
+            {!firstPerson && <CameraRig target={cameraTarget} />}
             <AdaptiveDprController />
+
+            {/* First-person: Walker walks the office himself. Owns the camera
+                while active; the god-view helpers below are gated off. */}
+            {firstPerson && (
+              <FirstPersonController
+                spawn={[cameraTarget[0], 1.5, cameraTarget[2]]}
+                onExit={() => setFirstPerson(false)}
+              />
+            )}
 
             {/* Orbit / pan / zoom controls — disabled while follow cam is active or while editing furniture. */}
             <OrbitControls
               ref={orbitRef}
               target={cameraTarget}
-              enabled={followAgentId === null && (!editMode || spaceDown)}
+              enabled={!firstPerson && followAgentId === null && (!editMode || spaceDown)}
               enableDamping
               dampingFactor={0.08}
               rotateSpeed={0.6}
@@ -5228,17 +5254,21 @@ export function RetroOffice3D({
             <SceneGameLoop tick={tick} />
 
             {/* New Idea 2: Camera preset animator. */}
-            <CameraPresetAnimator
-              presetRef={cameraPresetRef}
-              orbitRef={orbitRef}
-            />
+            {!firstPerson && (
+              <CameraPresetAnimator
+                presetRef={cameraPresetRef}
+                orbitRef={orbitRef}
+              />
+            )}
 
             {/* Follow cam: third-person perspective camera trailing the selected agent. */}
-            <FollowCamSystem
-              followRef={followAgentIdRef}
-              agentsRef={renderAgentsRef}
-              agentLookupRef={renderAgentLookupRef}
-            />
+            {!firstPerson && (
+              <FollowCamSystem
+                followRef={followAgentIdRef}
+                agentsRef={renderAgentsRef}
+                agentLookupRef={renderAgentLookupRef}
+              />
+            )}
 
             {/* E3 Idea 3: Spotlight effect on agent chip click. */}
             <SceneSpotlightEffect

@@ -66,7 +66,7 @@ export const ConnectionPanel = ({
     selectedAdapterType === "openclaw"
       ? "OpenClaw owns provider/model routing behind the gateway."
       : selectedAdapterType === "hermes"
-        ? "Hermes owns provider/account routing behind the gateway."
+        ? "BHVA owns provider/account routing behind the gateway."
         : selectedAdapterType === "demo"
           ? "Demo can seed a local main agent or connect to the mock gateway."
           : selectedAdapterType === "claw3d"
@@ -152,7 +152,7 @@ export const ConnectionPanel = ({
           type="button"
           onClick={applyHermesPreset}
         >
-          Hermes backend
+          BHVA backend
         </button>
         <button
           className="ui-btn-secondary px-3 py-1.5 text-[11px] font-semibold tracking-[0.05em]"
